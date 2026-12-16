@@ -38,6 +38,7 @@ Ajout : **complément désenfumage IT 246** d'une clinique privée (ERP type U),
   - SS (parking, hall morgue), ES (couloir nord), E1 (couloir nord-ouest).
   - Colonnes N1/N2/N3 et caissons VN1/VN2/VN3.
   - Calcul aéraulique, DWG validé, note et planches.
+- DWG généré par LibreDWG : l'utilisateur ne parvient pas à l'ouvrir (logiciel et message d'erreur inconnus). Fourni à la place : `PLAN_DESENFUMAGE_COMPLET_IT246_DXF2004.dxf`, à ouvrir puis enregistrer en DWG. Aspose.CAD écarté (filigrane d'évaluation).
 - Ouvert : push GitHub bloqué (accès de l'app Claude au dépôt). Retours du BET/MOE (cf. note § 7).
 - Régénération : `build.py`, puis `sheets.py`, puis `flatten.py` → `dxf2mk.py` → `mkdwg`.
 
