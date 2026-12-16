@@ -37,10 +37,10 @@ Ajout : **complément désenfumage IT 246** d'une clinique privée (ERP type U),
 - Fait :
   - SS (parking, hall morgue), ES (couloir nord), E1 (couloir nord-ouest).
   - Colonnes N1/N2/N3 et caissons VN1/VN2/VN3.
-  - Calcul aéraulique, DWG validé, note et planches.
+  - Calcul aéraulique, DXF 2004 validé, note et planches.
 - Le DWG écrit par LibreDWG (mkdwg) ne s'ouvre pas dans AutoCAD : il a été retiré. Pour fournir un DWG, passer par un DXF 2004.
 - Ouvert : push GitHub bloqué (accès de l'app Claude au dépôt). Retours du BET/MOE (cf. note § 7).
 - Régénération : `build.py`, puis `sheets.py`, puis `flatten.py` → `dxf2mk.py` → `mkdwg`.
 
 ## Outils (environnement)
-LibreDWG 0.13.3 compilé dans `/opt/libredwg`, avec le patch appliqué. `dxf2dwg` reste inutilisable sur ce fichier (lecteur DXF trop strict, collisions de handles) : utiliser `mkdwg`. Python : ezdxf, matplotlib.
+LibreDWG 0.13.3 compilé dans `/opt/libredwg`, avec le patch appliqué. `dxf2dwg` reste inutilisable sur ce fichier (lecteur DXF trop strict, collisions de handles) : ne pas l'utiliser. `mkdwg` produit aussi des DWG refusés par AutoCAD. Python : ezdxf, matplotlib.
