@@ -5,7 +5,7 @@ Dépôt initial : build Minecraft (`source/`, `.github/workflows/build.yml`).
 Ajout : **complément désenfumage IT 246** d'une clinique privée (ERP type U), dans `desenfumage/`.
 
 ## Structure `desenfumage/`
-- `PLAN_DESENFUMAGE_COMPLET_IT246.dwg` : livrable DWG R2000 aplati (blocs explosés), validé par relecture (0 erreur, 204 045 entités).
+- `PLAN_DESENFUMAGE_COMPLET_IT246_DXF2004.dxf` : **livrable validé** ; l'utilisateur l'a ouvert dans AutoCAD. Le DWG s'obtient par *Enregistrer sous* dans AutoCAD.
 - `PLAN_DESENFUMAGE_COMPLET_IT246.dxf` : livrable le plus fidèle (DXF 2018, blocs, cotes et hachures d'origine) ; plan archi propre, réseau BET à l'identique, nouveaux réseaux N1/N2/N3 et VE-E1.
 - `NOTE_DESENFUMAGE_IT246.md` : note technique (zones, débits, sections, terrasse, points à valider).
 - `planches/` : PNG par niveau et PDF de contrôle.
@@ -38,7 +38,7 @@ Ajout : **complément désenfumage IT 246** d'une clinique privée (ERP type U),
   - SS (parking, hall morgue), ES (couloir nord), E1 (couloir nord-ouest).
   - Colonnes N1/N2/N3 et caissons VN1/VN2/VN3.
   - Calcul aéraulique, DWG validé, note et planches.
-- DWG généré par LibreDWG : l'utilisateur ne parvient pas à l'ouvrir (logiciel et message d'erreur inconnus). Fourni à la place : `PLAN_DESENFUMAGE_COMPLET_IT246_DXF2004.dxf`, à ouvrir puis enregistrer en DWG. Aspose.CAD écarté (filigrane d'évaluation).
+- Le DWG écrit par LibreDWG (mkdwg) ne s'ouvre pas dans AutoCAD : il a été retiré. Pour fournir un DWG, passer par un DXF 2004.
 - Ouvert : push GitHub bloqué (accès de l'app Claude au dépôt). Retours du BET/MOE (cf. note § 7).
 - Régénération : `build.py`, puis `sheets.py`, puis `flatten.py` → `dxf2mk.py` → `mkdwg`.
 

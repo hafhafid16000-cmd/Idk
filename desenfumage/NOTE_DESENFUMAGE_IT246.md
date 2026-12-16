@@ -7,7 +7,7 @@ Recalage BET → plan propre : translation **(+3,8688 ; +516,8947) m**, vérifi�
 ## 1. Fichiers
 | Fichier | Contenu |
 |---|---|
-| `PLAN_DESENFUMAGE_COMPLET_IT246.dwg` | **Plan de travail DWG (AutoCAD 2000, ouvrable par toutes les versions)**. Géométrie « explosée » (blocs, cotes, splines → lignes/arcs/polylignes), calques, couleurs, épaisseurs et textes conservés ; hachures pleines réduites à leurs contours |
+| `PLAN_DESENFUMAGE_COMPLET_IT246_DXF2004.dxf` | **Livrable recommandé**, format AutoCAD 2004, ouverture vérifiée dans AutoCAD. Pour obtenir le DWG : *Ouvrir* puis *Enregistrer sous* DWG |
 | `PLAN_DESENFUMAGE_COMPLET_IT246.dxf` | Même plan en DXF AutoCAD 2018 **avec blocs, cotes et hachures d'origine** (version la plus fidèle) |
 | `planches/01…10_*.png`, `PLANCHES_DESENFUMAGE.pdf` | Planches de contrôle par niveau (SS → terrasse) |
 | `scripts/` | Chaîne de calcul reproductible (recalage, contrôle des gaines, optimisation terrasse, génération DXF) |
@@ -79,10 +79,7 @@ Positions des caissons BET relevées sur le dessin (±0,3 m).
 2. **Groupe électrogène** : il n'est pas encloisonné au plan. Il est donc traité dans le volume désenfumé du parking. S'il est encloisonné plus tard, son local aura besoin de sa propre ventilation, à traiter à part.
 3. **Zones complémentaires** : les étages courants ont été recontrôlés. Une seule zone non couverte a été trouvée : le **couloir nord-ouest du 1er étage**, traité par VE-E1. Au 4e étage, le couloir nord est déjà couvert par les bouches BET E et I.
 4. **Pertes de charge** : calculées (§ 5), elles remplacent les estimations.
-5. **DWG** : fourni (`PLAN_DESENFUMAGE_COMPLET_IT246.dwg`).
-   - Il a été généré avec LibreDWG, sur lequel trois correctifs ont été appliqués : `scripts/libredwg-0.13.3-perf-handles.patch` et `scripts/mkdwg.c`.
-   - Contrôle par relecture DWG → DXF : 0 erreur, 204 045 entités, contenu identique calque par calque au plan aplati.
-   - Le fichier n'a pas pu être ouvert dans AutoCAD dans cet environnement. À la première ouverture, lancer la commande `AUDIT`.
+5. **DWG** : la version écrite par LibreDWG ne s'ouvre pas dans AutoCAD ; elle a été retirée. Le DWG s'obtient en enregistrant sous ce format le DXF 2004 ouvert dans AutoCAD. Ouverture du DXF 2004 confirmée par l'utilisateur.
 
 ## 7. Reste à la charge du BET / MOE
 - Classement des conduits (EI 60 S) et des volets, selon le classement final du bâtiment.
