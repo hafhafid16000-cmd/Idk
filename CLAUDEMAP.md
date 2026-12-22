@@ -2,45 +2,50 @@
 
 ## Projet
 Dépôt initial : build Minecraft (`source/`, `.github/workflows/build.yml`).
-Ajout : **complément désenfumage IT 246** d'une clinique privée (ERP type U), dans `desenfumage/`.
+Dossier `desenfumage/` : désenfumage IT 246 d'une clinique privée (ERP type U), **indice C du 22-12-2026**.
 
-## Structure `desenfumage/`
-- `PLAN_DESENFUMAGE_COMPLET_IT246_DXF2004.dxf` : **livrable validé** ; l'utilisateur l'a ouvert dans AutoCAD. Le DWG s'obtient par *Enregistrer sous* dans AutoCAD.
-- `PLAN_DESENFUMAGE_COMPLET_IT246.dxf` : livrable le plus fidèle (DXF 2018, blocs, cotes et hachures d'origine) ; plan archi propre, réseau BET à l'identique, nouveaux réseaux N1/N2/N3 et VE-E1.
-- `NOTE_DESENFUMAGE_IT246.md` : note technique (zones, débits, sections, terrasse, points à valider).
-- `planches/` : PNG par niveau et PDF de contrôle.
-- `scripts/` : chaîne Python (ezdxf) :
-  - `fixdxf.py` : répare les MTEXT multi-lignes produits par LibreDWG `dwg2dxf`.
-  - `floors.py` : cadres des niveaux, ancrage (centre de la cage du monte-malade), translation BET → archi `T_ARCHI`.
-  - `geodb*.py` : base des murs par niveau en coordonnées locales.
-  - `shaftcheck.py`, `search.py` : validation et recherche des colonnes montantes sur tous les niveaux.
-  - `roofopt.py` : optimisation de la position rejet/prise en terrasse (≥ 8 m).
-  - `design.py` : **définition des nouveaux réseaux** (modifier ici).
-  - `build.py` : génération du DXF final. `sheets.py` : génération des planches.
-  - `aeraulique.py` : pertes de charge (λ 0,02, fuites +20 %, marge 10 %).
-  - Chaîne DWG : `flatten.py` (DXF → DXF R2000 aplati), puis `dxf2mk.py` (→ instructions, textes en cp1252), puis `mkdwg.c` (API LibreDWG → DWG).
-  - `libredwg-0.13.3-perf-handles.patch` : trois correctifs LibreDWG.
-    - `in_dxf.c` : strlen O(n²).
-    - `dwg.c` : index de hachage dans dwg_add_handleref, auparavant O(n²).
-    - `bits.c` : le lecteur tronquait les handles à 16 bits.
+## Livrables `desenfumage/`
+- `PLAN_DESENFUMAGE_AUZIA_INDICE_C.dwg` : plan, format DWG 2000, 12 planches A1 au 1/50 dans l'espace objet (DES-01 à DES-12).
+- `PLAN_DESENFUMAGE_AUZIA_INDICE_C_DXF2004.dxf` : secours, même contenu. L'utilisateur a déjà ouvert un DXF 2004 ; son logiciel de CAO n'est pas connu.
+- `planches/` : PDF A1 vectoriel et PNG, rendus depuis le DWG relu.
+- `NOTE_DE_CALCUL_DESENFUMAGE_INDICE_C.docx` : calculs, annexe A (pertes de charge), annexe B (registre des 83 alertes).
+- `DESCRIPTIF_DESENFUMAGE_INDICE_C.docx` : travaux, métré, essais.
+- `SIMULATION_DESENFUMAGE_AUZIA_INDICE_C.html` : verdict par zone, fumée visible jusqu'aux bouches.
+
+## Chaîne de calcul `desenfumage/scripts/v2/`
+**`conception.py` est la source unique** : débits, sections, positions, zones, portes. Ne rien modifier ailleurs.
+| Script | Rôle |
+|---|---|
+| `smacna.py`, `reseaux.py` | Tracé des gaines (coudes, aubes, transformations) et primitives par niveau |
+| `calcul.py` | Vitesses, pertes de charge, ventilateurs, croisements, distances en terrasse |
+| `portes.py` | Relevé des portes et des locaux ouverts au public |
+| `sections.py`, `sim_data.py`, `sim_controle.js`, `sim_fumee.js`, `maj_simulation.py` | Simulation corrigée à partir du HTML d'origine |
+| `mesure.js`, `camp.js`, `up.js`, `alertes.js` | Mesures, essais d'incendie, verdicts, alertes d'origine (Playwright) |
+| `fond.py`, `plan.py` | Fond d'architecte nettoyé, puis DXF complet |
+| `dxf2dwg/` | DXF vers DWG natif (ACadSharp 3.8.67, .NET 8) |
+| `planches.py`, `coherence.py` | Rendu PDF/PNG ; comparaison plan, simulation, note |
+| `donnees_docs.py`, `docs.js` | Note de calcul et descriptif Word |
+| `floors.py`, `myrender.py`, `fixdxf.py` | Ancrages des niveaux, lecture des calques, réparation des DXF issus de LibreDWG |
+
+Ordre : `fond` → `sections` → `mesure`, `camp` → `maj_simulation` → `up`, `alertes` → `plan` → `dxf2dwg AC1015` → `planches`, `donnees_docs`, `docs`, `coherence`.
+Entrées attendues hors dépôt : `/tmp/work/archi.dxf` (plan d'architecte converti par `dwg2dxf` puis `fixdxf.py`), `/tmp/sim/src/orig.html` (simulation fournie), `/tmp/scripts/` (copie de `floors.py` et `myrender.py`).
 
 ## Décisions validées
-- Fond de travail = plan archi propre. Réseau BET recopié sans modification.
-- Repère local commun = centre de la cage du monte-malade (cage identique à tous les niveaux).
-- Nouveaux réseaux : extraction en vert (3), amenée en magenta (6), calques `N-DF-*`.
-- Distance mini rejet/prise = 8 m. Les rejets BET non conformes sont marqués « à remonter ».
-- La façade nord de l'ES est hors sol : les grilles sont maintenues. Le groupe électrogène est traité dans le volume du parking.
-- Zone E1 nord-ouest ajoutée. Le volet VE-E1 est placé dans le couloir (et non dans le secrétariat), le piquage est longé sous le mur.
-- Sections : N2 en 500×300. Caissons : VN1 300 Pa à variateur, VN3 200 Pa, VN2 250 Pa.
+- Repère commun : centre de la cage du monte-malade. Unité : mètre.
+- Couleurs : rouge / bleu = réseau BET conservé ; vert / magenta = ajouté ou modifié. Calques `DF-*` et `ARCHI-*`.
+- Débit : 1 800 m³/h utiles par UP, × 1,20 au ventilateur ; air neuf 0,55 à 0,65. Air neuf jugé sur 80 % de la section, < 5 m/s. Gaines ≤ 9 m/s.
+- Rejet / prise d'air simultanés : 8 m au moins (obtenu 8,6 m).
+- SMACNA pour le dessin seulement ; conventions tirées de sources secondaires, la norme n'a pas été consultée.
+- N et P remplacent les colonnes N1, N2, N3 de l'indice B, qui traversaient des cages d'escalier.
+- **DWG en format 2000 (AC1015)** : les versions 2004 et suivantes écrites par ACadSharp montrent un CRC faux et des sections manquantes dans LibreDWG. Le DWG écrit par LibreDWG (indice B) ne s'ouvrait pas chez l'utilisateur.
 
-## État / prochaines étapes
-- Fait :
-  - SS (parking, hall morgue), ES (couloir nord), E1 (couloir nord-ouest).
-  - Colonnes N1/N2/N3 et caissons VN1/VN2/VN3.
-  - Calcul aéraulique, DXF 2004 validé, note et planches.
-- Le DWG écrit par LibreDWG (mkdwg) ne s'ouvre pas dans AutoCAD : il a été retiré. Pour fournir un DWG, passer par un DXF 2004.
-- Ouvert : push GitHub bloqué (accès de l'app Claude au dépôt). Retours du BET/MOE (cf. note § 7).
-- Régénération : `build.py`, puis `sheets.py`, puis `flatten.py` → `dxf2mk.py` → `mkdwg`.
+## Contrôles passés
+- DWG relu par ACadSharp, LibreDWG, GDAL (45 465 entités partout) et ouvert par Aspose ; rendu identique à la source. Pas d'essai dans un logiciel de CAO.
+- Plan, simulation et note : 61 bouches et 14 ventilateurs identiques.
+- 20 zones : 0 non-conformité, 10 conformes, 10 sous réserve de cloisonnement. ΔP calculée ≤ 71 Pa.
 
-## Outils (environnement)
-LibreDWG 0.13.3 compilé dans `/opt/libredwg`, avec le patch appliqué. `dxf2dwg` reste inutilisable sur ce fichier (lecteur DXF trop strict, collisions de handles) : ne pas l'utiliser. `mkdwg` produit aussi des DWG refusés par AutoCAD. Python : ezdxf, matplotlib.
+## À faire valider (hors étude)
+- Architecte : cloisons R1 à R3, porte R4, portes de recoupement ES et E1, ouvrants de façade E1 et E5.
+- Bureau de contrôle : air mécanique de l'escalier 3, variation de vitesse des ventilateurs.
+- Structure : trémies N, P, D, I, J, C, E. Fabricants : surfaces libres. Réception : débits, vitesses, ΔP.
+- Les documents du 20-12 cités par la simulation n'ont pas été fournis : la note et le descriptif ont été réécrits.

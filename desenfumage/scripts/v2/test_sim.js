@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'); const F='file:///home/user/Idk/desenfumage/SIMULATION_DESENFUMAGE_AUZIA_INDICE_C.html';
+(async()=>{ const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}); const p=await b.newPage({viewport:{width:1680,height:950}}); const E=[]; p.on('pageerror',e=>E.push(e.message)); p.on('console',m=>m.type()==='error'&&E.push(m.text()));
+ await p.goto(F); await p.waitForTimeout(600);
+ const r=await p.evaluate(()=>{const o=[],T={}; allZ().forEach(z=>{const R=checkZone(z),t=tally(R); for(const k in t)T[k]=(T[k]||0)+t[k]; o.push([z.n,verdict(R),JSON.stringify(t),R.filter(r=>r.st==='ko'||r.st==='just').map(r=>r.id+':'+r.v+' lim '+r.lim).join(' | '),R.find(r=>r.id==='dp')?.v,R.find(r=>r.id==='rej')?.v,R.find(r=>r.id==='v')?.v]);}); return {o,T,S:checkStairs().filter(r=>r.st!=='ok').map(r=>r.z+' '+r.l+' '+r.st+' '+r.v)};});
+ r.o.forEach(x=>console.log(x.join('  '))); console.log(r.T,r.S);
+ const shots=process.argv.slice(2); for(const s of shots){ const [n,T,mode]=s.split(':'); await p.evaluate(([n])=>{Viz.mode3d(false); const z=allZ().find(z=>z.n===n); S.fl=z.fl; startZone(z);},[n]); await p.evaluate(T=>{for(let i=0;i<40&&S.sim.t<+T-3;i++)S.sim.advance(Math.min(15,+T-3-S.sim.t)); S.speed=1;},T); if(mode==='3d') await p.evaluate(()=>Viz.mode3d(true)); await p.waitForTimeout(3500); await p.screenshot({path:`/tmp/sim/s_${n}${mode||''}.png`}); }
+ console.log('erreurs',E.slice(0,5)); await b.close(); })();

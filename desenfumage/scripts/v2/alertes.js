@@ -1,0 +1,4 @@
+// extrait les alertes de la simulation d'origine (3 non conformes, 77 à justifier)
+const {chromium}=require('playwright'); (async()=>{ const b=await chromium.launch(); const p=await b.newPage(); await p.goto('file:///tmp/sim/src/orig.html');
+const r=await p.evaluate(()=>{const o=[]; allZ().forEach(z=>checkZone(z).forEach(r=>{ if(r.st==='ko'||r.st==='just') o.push({z:z.n,id:r.id||'',l:r.l,v:r.v,lim:r.lim,st:r.st,ref:r.ref,note:r.note||''}); })); checkStairs().forEach(r=>{ if(r.st==='ko'||r.st==='just') o.push({z:r.z,id:'esc-'+(r.id||''),l:r.l,v:r.v,lim:r.lim,st:r.st,ref:r.ref,note:r.note||''}); }); return o;});
+require('fs').writeFileSync('/tmp/work/alertes.json',JSON.stringify(r)); const g={}; r.forEach(a=>{const k=a.l+' | '+a.st; (g[k]=g[k]||[]).push(a);}); for(const k in g) console.log(g[k].length,k,'|',g[k].map(a=>a.z.replace('ZF-','')).join(' '),'|',g[k][0].v,'|',g[k][0].note.slice(0,170)); console.log(r.length); await b.close(); })();
