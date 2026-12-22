@@ -5,8 +5,9 @@ Dépôt initial : build Minecraft (`source/`, `.github/workflows/build.yml`).
 Dossier `desenfumage/` : désenfumage IT 246 d'une clinique privée (ERP type U), **indice C du 22-12-2026**.
 
 ## Livrables `desenfumage/`
-- `PLAN_DESENFUMAGE_AUZIA_INDICE_C.dwg` : plan, format DWG 2000, 12 planches A1 au 1/50 dans l'espace objet (DES-01 à DES-12).
-- `PLAN_DESENFUMAGE_AUZIA_INDICE_C_DXF2004.dxf` : secours, même contenu. L'utilisateur a déjà ouvert un DXF 2004 ; son logiciel de CAO n'est pas connu.
+- `PLAN_DESENFUMAGE_AUZIA_INDICE_C_AutoCAD2018.dwg` : plan principal (AC1032), 12 planches A1 au 1/50 dans l'espace objet (DES-01 à DES-12).
+- `PLAN_DESENFUMAGE_AUZIA_INDICE_C_AutoCAD2004.dwg` : même plan pour un logiciel plus ancien.
+- `PLAN_DESENFUMAGE_AUZIA_INDICE_C_DXF2004.dxf` : secours, même contenu. L'utilisateur a déjà ouvert un DXF 2004. Ses deux DWG ont été enregistrés par AutoCAD MEP 2026.
 - `planches/` : PDF A1 vectoriel et PNG, rendus depuis le DWG relu.
 - `NOTE_DE_CALCUL_DESENFUMAGE_INDICE_C.docx` : calculs, annexe A (pertes de charge), annexe B (registre des 83 alertes).
 - `DESCRIPTIF_DESENFUMAGE_INDICE_C.docx` : travaux, métré, essais.
@@ -22,12 +23,12 @@ Dossier `desenfumage/` : désenfumage IT 246 d'une clinique privée (ERP type U)
 | `sections.py`, `sim_data.py`, `sim_controle.js`, `sim_fumee.js`, `maj_simulation.py` | Simulation corrigée à partir du HTML d'origine |
 | `mesure.js`, `camp.js`, `up.js`, `alertes.js` | Mesures, essais d'incendie, verdicts, alertes d'origine (Playwright) |
 | `fond.py`, `plan.py` | Fond d'architecte nettoyé, puis DXF complet |
-| `dxf2dwg/` | DXF vers DWG natif (ACadSharp 3.8.67, .NET 8) |
+| `dxf2dwg.sh` | DXF vers DWG par ODA File Converter 27.11 (www.opendesign.com, à autoriser dans le réseau de l'environnement) |
 | `planches.py`, `coherence.py` | Rendu PDF/PNG ; comparaison plan, simulation, note |
 | `donnees_docs.py`, `docs.js` | Note de calcul et descriptif Word |
 | `floors.py`, `myrender.py`, `fixdxf.py` | Ancrages des niveaux, lecture des calques, réparation des DXF issus de LibreDWG |
 
-Ordre : `fond` → `sections` → `mesure`, `camp` → `maj_simulation` → `up`, `alertes` → `plan` → `dxf2dwg AC1015` → `planches`, `donnees_docs`, `docs`, `coherence`.
+Ordre : `fond` → `sections` → `mesure`, `camp` → `maj_simulation` → `up`, `alertes` → `plan` → `dxf2dwg.sh` (ACAD2018 et ACAD2004) → `planches`, `donnees_docs`, `docs`, `coherence`.
 Entrées attendues hors dépôt : `/tmp/work/archi.dxf` (plan d'architecte converti par `dwg2dxf` puis `fixdxf.py`), `/tmp/sim/src/orig.html` (simulation fournie), `/tmp/scripts/` (copie de `floors.py` et `myrender.py`).
 
 ## Décisions validées
@@ -37,10 +38,12 @@ Entrées attendues hors dépôt : `/tmp/work/archi.dxf` (plan d'architecte conve
 - Rejet / prise d'air simultanés : 8 m au moins (obtenu 8,6 m).
 - SMACNA pour le dessin seulement ; conventions tirées de sources secondaires, la norme n'a pas été consultée.
 - N et P remplacent les colonnes N1, N2, N3 de l'indice B, qui traversaient des cages d'escalier.
-- **DWG en format 2000 (AC1015)** : les versions 2004 et suivantes écrites par ACadSharp montrent un CRC faux et des sections manquantes dans LibreDWG. Le DWG écrit par LibreDWG (indice B) ne s'ouvrait pas chez l'utilisateur.
+- **DWG écrit par ODA, au format 2018 comme les DWG de l'utilisateur.** Ne plus livrer de DWG écrit par LibreDWG (16-12) ni par ACadSharp (1er envoi du 22-12) : l'utilisateur n'a pu ouvrir ni l'un ni l'autre.
+- Pièges : l'alerte CRC de LibreDWG apparaît aussi sur les DWG d'AutoCAD, elle ne prouve rien ; l'audit ODA accepte le DWG du 16-12 qui ne s'ouvrait pas, il ne suffit pas non plus. Seul l'essai de l'utilisateur fait foi.
+- Limites du dessin (`$EXTMIN`, `$EXTMAX`) à écrire dans `plan.py`, sinon l'en-tête contient 1e20.
 
 ## Contrôles passés
-- DWG relu par ACadSharp, LibreDWG, GDAL (45 465 entités partout) et ouvert par Aspose ; rendu identique à la source. Pas d'essai dans un logiciel de CAO.
+- DWG 2018 et 2004 relus par ODA, ACadSharp et LibreDWG : 45 465 entités, 43 calques, écart de position des polylignes < 1e-9 m, rendu des 12 planches identique à la source. Ouverture dans AutoCAD : **à confirmer par l'utilisateur**.
 - Plan, simulation et note : 61 bouches et 14 ventilateurs identiques.
 - 20 zones : 0 non-conformité, 10 conformes, 10 sous réserve de cloisonnement. ΔP calculée ≤ 71 Pa.
 

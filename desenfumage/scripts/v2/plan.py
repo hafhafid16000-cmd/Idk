@@ -304,4 +304,8 @@ if __name__=='__main__':
     NUM={k:i+1 for i,k in enumerate(C.LV)}
     for k in C.LV: niveau(k,NUM[k])
     schema(11); details(12)
-    ax,ay=ANCHOR_A['SS']; doc.set_modelspace_vport(height=40,center=(ax+3.6,ay+5.3)); doc.saveas(OUT); print(OUT,len(msp),'entites')
+    ax,ay=ANCHOR_A['SS']; doc.set_modelspace_vport(height=40,center=(ax+3.6,ay+5.3))
+    from ezdxf import bbox; b=bbox.extents(msp,fast=True); lo,hi=(b.extmin.x,b.extmin.y,0),(b.extmax.x,b.extmax.y,0)   # limites valides : sans elles, l'en-tete porte 1e20
+    msp.dxf.extmin,msp.dxf.extmax=lo,hi; msp.dxf.limmin,msp.dxf.limmax=lo[:2],hi[:2]
+    for k,v in(('$EXTMIN',lo),('$EXTMAX',hi),('$LIMMIN',lo[:2]),('$LIMMAX',hi[:2])): doc.header[k]=v
+    doc.saveas(OUT); print(OUT,len(msp),'entites')
