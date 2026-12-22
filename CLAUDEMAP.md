@@ -39,11 +39,11 @@ Entrées attendues hors dépôt : `/tmp/work/archi.dxf` (plan d'architecte conve
 - SMACNA pour le dessin seulement ; conventions tirées de sources secondaires, la norme n'a pas été consultée.
 - N et P remplacent les colonnes N1, N2, N3 de l'indice B, qui traversaient des cages d'escalier.
 - **DWG écrit par ODA, au format 2018 comme les DWG de l'utilisateur.** Ne plus livrer de DWG écrit par LibreDWG (16-12) ni par ACadSharp (1er envoi du 22-12) : l'utilisateur n'a pu ouvrir ni l'un ni l'autre.
-- Pièges : l'alerte CRC de LibreDWG apparaît aussi sur les DWG d'AutoCAD, elle ne prouve rien ; l'audit ODA accepte le DWG du 16-12 qui ne s'ouvrait pas, il ne suffit pas non plus. Seul l'essai de l'utilisateur fait foi.
+- Pièges : l'alerte CRC de LibreDWG apparaît aussi sur les DWG d'AutoCAD, elle ne prouve rien ; l'audit ODA accepte le DWG du 16-12 qui ne s'ouvrait pas, il ne suffit pas non plus. Seul l'essai de l'utilisateur fait foi : garder `dxf2dwg.sh` en ACAD2018 pour les prochains plans.
 - Limites du dessin (`$EXTMIN`, `$EXTMAX`) à écrire dans `plan.py`, sinon l'en-tête contient 1e20.
 
 ## Contrôles passés
-- DWG 2018 et 2004 relus par ODA, ACadSharp et LibreDWG : 45 465 entités, 43 calques, écart de position des polylignes < 1e-9 m, rendu des 12 planches identique à la source. Ouverture dans AutoCAD : **à confirmer par l'utilisateur**.
+- DWG 2018 et 2004 relus par ODA, ACadSharp et LibreDWG : 45 465 entités, 43 calques, écart de position des polylignes < 1e-9 m, rendu des 12 planches identique à la source. **Ouverture du DWG 2018 confirmée par l'utilisateur le 22-12-2026** ; DWG 2004 non essayé.
 - Plan, simulation et note : 61 bouches et 14 ventilateurs identiques.
 - 20 zones : 0 non-conformité, 10 conformes, 10 sous réserve de cloisonnement. ΔP calculée ≤ 71 Pa.
 
